@@ -1,0 +1,27 @@
+Month,Incident Number,Date of Incident,Day of Week,Number of Victims under 18,Number of Victims over 18,Number of Offenders under 18,Number of Offenders over 18,Race/Ethnicity of Offenders,Offense(s),Offense Location,Bias,Notes,Zip Code,APD Sector,Council District
+January,2021-5002678,01/11/2021 12:00:00 AM,Monday,0,1,0,0,Unknown,Criminal Mischief,Residence/Home,Anti-Jewish,,78705,Baker,9
+March,2021-740616,03/15/2021 12:00:00 AM,Monday,0,1,0,1,Unknown,Terroristic Threat,Dr. Office,Anti-Jewish,,78745,Frank,5
+April,2021-961628,04/06/2021 12:00:00 AM,Tuesday,0,1,0,1,Black or African American/Non-Hispanic,Assault with Injury,Other,Anti-Transgender,,78753,Edward,1
+May,2021-1440774,05/24/2021 12:00:00 AM,Monday,0,1,0,1,White/Non-Hispanic,Assault by Contact,Streets/Highway/Road/Alley,Anti-Gay (Male),,78701,George,9
+May,2021-1511164,05/31/2021 12:00:00 AM,Monday,0,2,0,1,White/Hispanic or Latino,Terroristic Threat,Residence/Home,Anti-Black or African American,,78744,Frank,2
+June,2021-1561457,06/05/2021 12:00:00 AM,Saturday,0,1,0,1,Black or African American/Non-Hispanic,Robbery by Assault,Residence/Home,Anti-White,,78726,Adam,10
+June,2021-1630613,06/12/2021 12:00:00 AM,Saturday,0,1,0,1,White/Unknown,Assault with Injury,Streets/Highway/Road/Alley,Anti-Gay (Male),,78745,David,5
+July,2021-1881168,07/07/2021 12:00:00 AM,Wednesday,1,0,0,1,White/Non-Hispanic,Disorderly Conduct- Abusive Language,Parking Lots/Garage,Anti-Black or African American,,78731,Baker,10
+August,2021-2351164,08/23/2021 12:00:00 AM,Monday,0,3,0,0,Unknown,Criminal Mischief,Parking Lots/Garage,Anti-Black or African American,,78731,Baker,10
+August,2021-5028563,08/25/2021 12:00:00 AM,Wednesday,0,1,0,0,Unknown,Criminal Mischief,Residence/Home,Anti-Black or African American,,78745,David,5
+August,2021-2371422,08/25/2021 12:00:00 AM,Wednesday,0,1,0,1,White/Non-Hispanic,Terroristic Threat,Gas/Service Stations,Anti-Black or African American,,78701,George,9
+August,2021-2370776,08/25/2021 12:00:00 AM,Wednesday,0,1,0,1,White/Non-Hispanic,Terroristic Threat,Streets/Highway/Road/Alley,Anti-Black or African American,,78730,Adam,10
+August,2021-2380934,08/26/2021 12:00:00 AM,Thursday,0,1,0,1,Black or African American/Non-Hispanic,Assault with Injury,Hospital,Anti-Hispanic or Latino,,78705,Baker,9
+September,2021-2440814,09/01/2021 12:00:00 AM,Wednesday,0,1,0,1,White/Non-Hispanic,Assault by Threat,Restaurant,Anti-Gay (Male),,78741,Henry,3
+September,2021-2481706,09/05/2021 12:00:00 AM,Sunday,0,1,0,1,White/Hispanic or Latino,Assault by Injury,Parking Lots/Garage,Anti-Transgender,,78741,Henry,3
+September,2021-2530622,09/10/2021 12:00:00 AM,Friday,0,1,0,1,Unknown,Harassment,Residence/Home,Anti-Black or African American,,78758,Adam,7
+October,2021-2791268,10/06/2021 12:00:00 AM,Wednesday,0,2,0,1,White/Non-Hispanic,Assault with Injury,Grocery/Supermarket,Anti-Black or African American,,78751,Baker,9
+October,2021-2820890,10/09/2021 12:00:00 AM,Saturday,0,1,0,1,Black or African American/Non-Hispanic,Assault by Threat,Residence/Home,Anti-Gay (Male),,78721,Charlie,1
+October,2021-2930343,10/20/2021 12:00:00 AM,Wednesday,0,1,0,1,Asian/Non-Hispanic,Assault with Injury,Residence/Home,Anti-Black or African American,,78723,Ida,4
+October,2021-2970116,10/24/2021 12:00:00 AM,Sunday,0,1,0,1,White/Unknown,Robbery by Assault,Streets/Highway/Road/Alley,Anti-Black or African American,,78701,George,9
+October,2021-3041556,10/31/2021 12:00:00 AM,Sunday,0,1,0,,Unknown,Arson,Church/Synagogue/Temple/Mosque,Anti-Jewish,,78756,Baker,10
+November,2021-3150875,11/11/2021 12:00:00 AM,Thursday,0,1,0,1,White/Non-Hispanic,Aggravated Assault,Highway/Road/Alley/Street,Anti-Gay (Male),,78723,Ida,1
+November,2021-3240067,11/20/2021 12:00:00 AM,Saturday,0,1,0,4,White/Hispanic or Latino,Aggravated Robbery,Parking Lots/Garage,Anti-Gay (Male),,78753,Edward,1
+November,2021-5042258,11/30/2021 12:00:00 AM,Tuesday,0,1,0,,Unknown,Criminal Mischief,Residence/Home,Anti-Jewish,,78705,Baker,9
+December,2021-3381649,12/04/2021 12:00:00 AM,Saturday,1,0,0,1,White/Non-Hispanic,Injury to Child,Residence/Home,Anti-Hispanic or Latino,,78613,Adam,6
+December,2021-3451516,12/11/2021 12:00:00 AM,Saturday,0,1,0,1,White/Non-Hispanic,Assault with Injury,Streets/Highway/Road/Alley,Anti-Black or African American,,78705,,9

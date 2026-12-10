@@ -1,0 +1,34 @@
+Month,Incident Number,Date of Incident,Day of Week,Number of Victims under 18,Number of Victims over 18,Number of Offenders under 18,Number of Offenders over 18,Race/Ethnicity of Offenders,Offense(s),Offense Location,Bias,Zip Code,APD Sector,Council District
+January,2023-8000294,01/05/2023 12:00:00 AM,Thursday,0,1,Unknown,Unknown,Unknown,Criminal Mischief,Commercial/Office Building,Anti-Black or African American,78757,Baker,7
+January,2023-70154,01/07/2023 12:00:00 AM,Saturday,0,1,0,1,White/Non-Hispanic,Assault with Injury,Hwy/Road/Alley/Street/Sidewalk,Anti-Physical Disability,78701,George,9
+January,2023-8000482,01/07/2023 12:00:00 AM,Saturday,0,1,0,Unknown,Unknown,Criminal Mischief,Residence/Home,Anti-Gay (Male),78752,Ida,1
+January,2023-8001432,01/20/2023 12:00:00 AM,Friday,0,1,1,0,White/Hispanic,Criminal Mischief,Residence/Home,Anti-Lesbian/Gay/Bisexual/Transgender (Mixed Group),78723,Ida,1
+February,2023-570673,02/26/2023 12:00:00 AM,Sunday,0,1,0,1,Black or African American/Non-Hispanic,Terroristic Threat,Hwy/Road/Alley/Street/Sidewalk,Anti-Lesbian/Gay/Bisexual/Transgender (Mixed Group),78701,George,9
+March,2023-650704,03/06/2023 12:00:00 AM,Monday,0,1,0,1,White/Unknown,Assault by Threat,Other/Unknown,Anti-Hispanic or Latino,78744,Frank,2
+March,2023-771434,03/18/2023 12:00:00 AM,Saturday,0,1,0,1,White/Non-Hispanic,Aggravated Assault,Hwy/Road/Alley/Street/Sidewalk,Anti-Gay (Male),78701,George,9
+April,2023-910235,04/01/2023 12:00:00 AM,Saturday,0,1,0,1,White/Non-Hispanic,Assault by Contact,Bar/Nightclub,Anti-Gay (Male),78701,George,9
+April,2023-911459,04/02/2023 12:00:00 AM,Sunday,0,1,0,1,Black or African American/Non-Hispanic,Assault with Injury,Residence/Home,Anti-Gay (Male),78702,Charlie,3
+April,2023-981073,04/08/2023 12:00:00 AM,Saturday,0,2,0,1,White/Non-Hispanic,Aggravated Assault,Parking/Drop Lot/Garage,Anti-Black or African American,78748,Frank,5
+April,2023-1120835,04/22/2023 12:00:00 AM,Saturday,0,1,0,2,White/Non-Hispanic,Harassment,Residence/Home,Anti-Gay (Male),78754,Edward,1
+May,2023-1220980,05/02/2023 12:00:00 AM,Tuesday,0,1,0,1,Black or African American/Non-Hispanic,Aggravated Assault,Residence/Home,Anti-White,78744,Frank,2
+June,2023-1561251,06/05/2023 12:00:00 AM,Monday,0,1,0,1,Black or African American/Non-Hispanic,Assault with Injury,Parking/Drop Lot/Garage,Anti-Gay (Male),78758,Edward,4
+June,2023-1870868,06/13/2023 12:00:00 AM,Tuesday,0,1,Unknown,Unknown,Unknown,Criminal Mischief,Park/Playground,Anti-Black or African American,78741,Henry,3
+June,2023-9006240,06/15/2023 12:00:00 AM,Thursday,0,1,0,1,White/Non-Hispanic,Criminal Mischief,Bar/Nightclub,Anti-Lesbian/Gay/Bisexual/Transgender (Mixed Group),78701,George,9
+June,2023-1700175,06/19/2023 12:00:00 AM,Monday,0,1,0,1,Black or African American/Non-Hispanic,Murder,Camp/Campground,Anti-Gay (Male),78758,Edward,4
+June,2023-9006687,06/21/2023 12:00:00 AM,Wednesday,0,1,Unknown,Unknown,Unknown,Harassment,Arena/ Stadium/Fairgrounds/Coliseum,Anti-Black or African American,78758,Adam,7
+June,2023-1760202,06/25/2023 12:00:00 AM,Sunday,0,2,Unknown,Unknown,Unknown,Assault with Injury,Air/Bus/Train Terminal,Anti-Gay (Male),78701,George,9
+July,2023-9009217,07/04/2023 12:00:00 AM,Tuesday,0,1,Unknown,Unknown,White/Unknown,Criminal Mischief,Residence/Home,Anti-Lesbian/Gay/Bisexual/Transgender (Mixed Group),78704,David,5
+July,2023-9007617,07/06/2023 12:00:00 AM,Thursday,0,1,Unknown,Unknown,Unknown,Criminal Mischief,Commercial/Office Building,Anti-Lesbian/Gay/Bisexual/Transgender (Mixed Group),78741,Henry,3
+July,2023-1880327,07/07/2023 12:00:00 AM,Friday,0,1,0,1,Black or African American/Non-Hispanic,Terroristic Threat,Park/Playground,Anti-Gay (Male),78704,David,9
+July,2023-1891334,07/08/2023 12:00:00 AM,Saturday,0,1,0,1,White/Hispanic,Aggravated Assault,Hwy/Road/Alley/Street/Sidewalk,Anti-Black or African American; Anti-Gay (Male),78701,George,9
+July,2023-5016769,07/10/2023 12:00:00 AM,Monday,0,1,Unknown,Unknown,Unknown,Assault by Threat,Parking/Drop Lot/Garage,Anti-White,78721,Charlie,3
+July,2023-9008129,07/13/2023 12:00:00 AM,Thursday,0,1,Unknown,Unknown,Unknown,Criminal Mischief,Parking/Drop Lot/Garage,Anti-American Indian/Alaskan Native,78741,Henry,3
+August,2023-5020542,08/13/2023 12:00:00 AM,Sunday,0,1,1,0,White/Non-Hispanic,Criminal Mischief,Hwy/Road/Alley/Street/Sidewalk,Anti-Black or African American,78727,Adam,7
+August,2023-5019682,08/14/2023 12:00:00 AM,Monday,0,1,0,Unknown,White/Unknown,Harassment,Residence/Home,Anti-Hispanic or Latino,78758,Edward,4
+August,2023-9010452,08/14/2023 12:00:00 AM,Monday,0,1,Unknown,Unknown,Unknown,Criminal Mischief,Residence/Home,Anti-Black or African American,78727,Adam,7
+August,2023-2421482,08/30/2023 12:00:00 AM,Wednesday,0,1,Unknown,Unknown,Unknown,Theft,Residence/Home,Anti-Lesbian/Gay/Bisexual/Transgender (Mixed Group),78745,Frank,2
+September,2023-2531268,09/10/2023 12:00:00 AM,Sunday,1,0,1,0,White/Hispanic,Assault,Parking/Drop Lot/Garage,Anti-Black or African American,78752,Ida,4
+September,2023-2550207,09/12/2023 12:00:00 AM,Tuesday,0,1,0,1,Black or African American/Non-Hispanic,Assault with Injury,Abandoned/Condemned Structure,Anti-Gay (Male),78701,Baker,9
+September,2023-2631163,09/20/2023 12:00:00 AM,Wednesday,0,2,0,1,White/Non-Hispanic,Criminal Mischief,Residence/Home,Anti-Jewish,78705,Baker,9
+September,2023-2681380,09/25/2023 12:00:00 AM,Monday,0,1,0,1,White/Unknown,Assault by Contact,Hwy/Road/Alley/Street/Sidewalk,Anti-Islamic (Muslim),78758,Adam,7
+September,2023-9013550,09/26/2023 12:00:00 AM,Tuesday,0,1,0,1,Unknown,Harassment,Residence/Home,Anti-Asian,78745,David,3

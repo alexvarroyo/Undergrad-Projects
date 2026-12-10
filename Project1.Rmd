@@ -1,0 +1,103 @@
+---
+title: "Project 1"
+author: "Alex Arroyo"
+date: "2023/09/18"
+output:
+  html_document:
+    toc: yes
+    toc_float: yes
+  pdf_document:
+    toc: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Abstract
+
+The data presented is abstracted from the [Coffee Quality Institute](https://database.coffeeinstitute.org/) which allows for their users to submit and grade their selected coffee samples based on a variety of variables. In the data-set that is being used for this investigation, they used 1,340 total coffee reviews, for 634 different observation which were classified by Country, the region in which the coffee beans were grown, Altitude, year, processing method, bean color, and the number of bags produced. All these variables were looked at when taking the sample information, however in order to rate the actual coffee beans, a different method and different criteria is looked at which would give the final and the outcome variable of overall rating for each specified bean. Based on the variables that are present, I will be investigating the correlation, if any, of the Rating as a response to the altitude, year harvested, and country of origin in order to see which has a biggest impact on the overall rating of the beans.
+
+![](coffeeimage%20Small.jpeg)
+
+```{r echo=FALSE}
+library(readr)
+Project1_coffee <- read.csv('Project1_coffee.csv')
+library(kableExtra)
+library(ggplot2)
+library(RColorBrewer)
+```
+
+## The Outcome
+
+The Outcome variable,"Rating" is measured on a scale from 0-100 based on different criteria such as the aroma, flavor, aftertaste, balance, acidity, body, uniformity, clean cup, and sweetness in order to give a overall rating and "score". In the data there was a minimum score of `r min(Project1_coffee$Rating)` while the max was `r max(Project1_coffee$Rating)` , giving a range of `r max(Project1_coffee$Rating) - min(Project1_coffee$Rating)` for the ratings. Finally, the median of Ratings was `r median(Project1_coffee$Rating)`, which helps to show which coffee beans really are either "better" or "worse" when you are able to compare it to the most common rating overall. When looking at the graph, one can also see that the data is skewed to the left, where most of the ratings are in the right side of the graph.
+
+### Graph for Outcome Variable
+
+```{r echo=FALSE}
+coffee_ggplot <- ggplot(Project1_coffee)
+coffee_ggplot + geom_histogram(aes(x=Rating), binwidth = 2, col='pink', fill='lightpink') + labs(title='Distribution of Coffee Bean Ratings', x='Overall Rating ')
+
+
+```
+
+## Rating Based on Altitude
+
+The first variable/predictor that I investigated was if the altitude in which the coffee beans were grown affect the outcome variable. To do this I plotted the different ratings from the dataset given based on the altitude grown in. Therefore, I used the altitude as the x variable, and had the ratings as the y variables, which gave me a correlation of `r cor(Project1_coffee$Altitude, Project1_coffee$Rating)`. The line of best fit is represented by the black line which has a Y-intercept at 80.59, and a slope of 0.00109, which makes it easy to see what points deviate the most from the rest of the data. By looking at the graph, one can also conclude that most of the points lie on the left half of the graph, meaning most of the beans were grown in an altitude less of 2000 or less.
+
+### Graph for Predictor variable: ***Altitude***
+
+```{r echo=FALSE}
+coffee_ggplot + geom_point(aes(x=Altitude, y=Rating ), size=1 ) + labs(title = 'Rating Based on Altitude', x= ' Altitude ', y='Rating') + geom_abline(intercept = 80.59, slope = 0.00109)
+```
+
+## Rating Based on Country
+
+Next I investigated the Ratings based on Country using the Country as my predictor variable for the Rating of the coffee beans. In order to do this, I created a Box-Plot graph for the ratings but had the different countries as the x variable. This way all the data was still represented in the graph and more easily to compare to one another. In the graph, one can see that the specific box-plot for Ethiopia has the highest rating since it is the only one that passes 90, and also has the highest overall average, closely followed by Papa New Guinea. Box-plots that tend to fall lower on the Y-axis, show that there was the coffee bean ratings were lower overall.
+
+By creating a table for the means from each country as well, it helped to show what the Box-plots are already explaining with the thick black lines that run across each box, but in an easier to read table with their specified numerical values. Here the data is once again reinforced where the highest average/mean was `r round(max(Project1_coffee$Rating),2)` which once again was Ethiopia. While the minimum was `r  round(min(Project1_coffee$Rating),2)` which belonged to Peru. Since the predictor variable is a category we can't calculate any specific correlation with a number. However, one can determine what country would be more likely to produce higher rated coffee beans by comparing the overall average from the entire dataset which is shown by the horizontal line at `r round(mean(Project1_coffee$Rating),2)` to the averages from each Country.
+
+### Graph + Table for Predictor Variable: ***Country***
+
+```{r echo= FALSE}
+average_rating <- (aggregate(Project1_coffee$Rating, list(Project1_coffee$Country), FUN=mean))
+coffee_table <- table(Project1_coffee$Country)
+coffee_table <- cbind(average_rating,coffee_table)
+coffee_table[,2]=round(coffee_table[,2],2)
+coffee_table <- coffee_table[,-3]
+colnames(average_rating) <- c("Country", "Average_Rating")
+
+ggplot(Project1_coffee, aes(x=Country,y = Rating)) + geom_boxplot(outlier.colour = "black",  outlier.size = .5) + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 18/.pt )) + labs(title = 'Average Rating by Country', x='Country of Origin', y= 'Coffee Bean Rating') + geom_abline(intercept = 82.14, slope = 0)
+                                                                                                              
+
+kable_styling(kbl(coffee_table, col.names= c('Country', 'Rating', 'Samples Taken')))                 
+```
+
+## Rating based on Year Grown
+
+Finally, the last variable I chose to investigate was the year in which the coffee beans were grown. In order to do this I separated the overall ratings graph into the different years and looked to see if there was any distinctive year that had a more skewed graph either to the left or the right of the original. The actual height of the bars isn't necessarily distinctive of the actual ratings during that specified year since the Y- axis is the frequency, however the X-axis is the Rating, so by looking at where on the x-axis most of the data lies, left or right, one can more easily distinguish how the Ratings were per year. To further look at the data, the mean of the Ratings is also represented in each of the graphs by the dotted line, to help show how each year deviates from the average. Looking at each of the graphs, one can see that in 2014, there was more data than the rest of the years that fell below the mean. However, there are small significant differences between the proportion of data that falls under or over the average year to year.
+
+### Graph Based on Predictor Variable: ***Year***
+
+```{r echo =FALSE}
+
+coffee_ggplot + geom_histogram(aes(x=Rating), binwidth = 2, col='pink', fill='lightpink') + labs(title='Distribution of Coffee Bean Ratings Seperated By Year', x='Overall Rating ', y='Frequency') +geom_vline(aes(xintercept=mean(Rating)),linetype='dashed')+facet_wrap(~Year) 
+```
+
+## Summary
+
+Using the Rating variable as the outcome I was able to look at the data through a different lens, were there was now something to investigate. Overall the outcome variable used, "Rating", only has a range of 30.75, even though the ratings technically could have ranged from 0-100. First thing that caught my attention was the concentration of data points that lied specifically between 80 and 85, which would generally seem like a really good score overall. However, comparatively, a coffee bean rated 80 would be considered average when looking at the rest of the data. Looking at the ratings based on altitude, the points are mostly concentrated in a certain area, which shows the altitude that it is most commonly grown in. However, it would be hard to argue a specific correlation since the points at both the highest and lowest altitudes have similar ratings as well.
+
+Using the country grown in as a predictor was the next way I chose to look at the data in, which meant that I was now looking at a numerical outcome with a categorical predictor. In order to see if the Country, by any chance ,was a good indicator to the rating I created a box plot, and separated each box by the country that the beans were grown in. Then by having the mean line run across the entire graph, I was able to better represent how each country did on the bigger scale. I was able to find that most of the countries had similar plots, however looking at Ethiopia and Haiti, the countries had very different means and IQR's. While Ethiopia had all its coffee beans rated higher than average, Haiti's entire IQR was below it. So while there was no definite correlation, there were countries that overall rated better and had a better chance of getting ranked higher.
+
+Finally, looking at the outcome variable separated by year was the last 'lens' that I looked at the data from. The graphs were separated by year and had the ratings as the x-axis, and the frequency as the Y-axis with the mean represented with the dotted line. I found that although the abundance of data that came form each year did fluctuate a lot, like the amount of beans grown in 2011 in the dataset was a lot less than the amount in 2012, the actual distribution in each graph tended to stay the same. Overall there was no clear distinction of any year that had significant better rankings vs. the rest.
+
+In conclusion, based on the three predictor variables that I investigated I was able to only find a relation with the country in which the coffee beans were grown in and the rating of the coffee beans, but there was no specified correlation I was able to conclude with. Only a pattern was shown when looking at the graph, where overall Ethiopia had better ratings compared to the rest of the data set and the highest average as well. As far as were this data could further be investigated, it would be interesting to see the median wages or the GDP from each country in which the coffee beans were grown in, or the average wages for the people actually growing the coffee beans top see if the amount that the farmers get paid correlates or affects the ratings as well.
+
+##### References 
+
+\"Upcoming CQI .\" *Coffee Quality Institute Provides Coffee Education throughout the Coffee Value Chain.*, www.coffeeinstitute.org/. Accessed 22 Sept. 2023. 
+
+Coffee Bean Photo:
+
+Coffee Bean Tree, digital illustration, Coffee Quality Institute, Accessed 22 Sept. 2023 \<www.coffeeinstitute.org\>

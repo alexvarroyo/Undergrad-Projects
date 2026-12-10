@@ -1,0 +1,218 @@
+---
+title: "Project 2"
+author: "Alex Arroyo"
+date: "2023-10-23"
+output: 
+  html_document:
+    toc: yes
+    toc_float: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r include=FALSE}
+library(dplyr)
+library(ggplot2)
+library(tibble)
+library(readr)
+library(here)
+library(kableExtra)
+library(lubridate)
+library(tidyverse)
+Hate_Crimes_2020 <- read.csv('Hate_Crimes_2020_20231022.csv')
+Hate_Crimes_2021 <- read.csv("Hate_Crimes_2021_20231022.csv")
+Hate_Crimes_2022 <- read.csv("Hate_Crimes_2022_20231022.csv")
+Hate_Crimes_2023 <- read.csv("Hate_Crimes_2023_20231022.csv")
+```
+
+## Introduction
+
+The data I collected is related to the public safety here in Austin, more specifically, the data sets are Hate Crime reports to the Austin Police Department, and include all the reports that have met the definition of a "Hate Crime" per the FBI's definition. Each data set only includes the reports during that specified year, and only include the crimes that have both met the definition and were investigated as hate crimes.
+
+When looking for data to investigate, I wanted to look at data that was more local whether that was from Texas, Austin, or UT. This led me to start off at the [Official City of Austin Data Page](https://data.austintexas.gov) website, where reliable sources and data sets could be found. I also was interested in looking at data that could be easily skewed when examined, so that limited me to look at police reports and data sets that are related to education. Ultimately, I found data sets that are related to Hate Crimes here in Austin and after looking through them, noticed that they could work with the requirements needed for the number of variables, while also being data in which I was interested in researching.
+
+![](pic_project3.png)
+
+## Data Preparation
+
+To end up with one complete data set that had more than 100 rows, I knew I had to compile more than one of the data sets for each given year. Hence, I started with the data set from 2023, and continued to look through them and add to a file until it reached enough observations. However, when trying to just combined them all together an error occurred, where the data set from 2023 had one less row than the rest of the data sets which was a "notes" column. This led me to look at solely the notes column and saw that out of all the data sets, there were only two items listed in the notes column which were not variables in which I was looking at, nor would removing them affect the data since it only gave a very short description of the hate crime. Therefore, I decided to get rid of the note column all together, this led me to be able to combine all my data sets in the end. I also wanted to create variables where it would show whether the crime was on a weekday or weekend as well as another that looked through the "Bias" column and showed whether the hate crime was directed towards a religious group or not. Although the day of the week is already listed, I thought that it would also be interesting to see if more hate crimes were reported on just Friday, Saturday, and Sunday versus the rest of the week. Mostly because the weekends are when more events tend to happen, people are out more, and many different religious ceremonies occur on Sundays as well. As far as handling NA values, I decided to have all of them just say "unknown" since the data set already had "unknown' written in many of the variables that did not have enough information.
+
+#### Parsing Dates
+
+Before I could merge my data sets, I needed to parse my date column since each set had the date in a different format. I also realized my first time trying to merge my data that if I merged the sets before parsing the dates, my data set from 2020 did not merge that column correctly and would not give me a date. Thus, I parsed all the data sets beforehand and set them to a common format to have it nicely type out.
+
+```{r echo=FALSE}
+Hate_Crimes_2020$Date.of.Incident <- as.Date(substr(Hate_Crimes_2020$Date.of.Incident, 1, 10))
+Hate_Crimes_2020$Date.of.Incident<- format(Hate_Crimes_2020$Date.of.Incident, "%B, %d, %Y")
+Hate_Crimes_2021$Date.of.Incident <- as.Date(Hate_Crimes_2021$Date.of.Incident, format = "%m/%d/%Y %I:%M:%S %p")
+Hate_Crimes_2021$Date.of.Incident<- format(Hate_Crimes_2021$Date.of.Incident, "%B, %d, %Y")
+Hate_Crimes_2022$Date.of.Incident <- as.Date(Hate_Crimes_2022$Date.of.Incident, format = "%m/%d/%Y %I:%M:%S %p")
+Hate_Crimes_2022$Date.of.Incident<- format(Hate_Crimes_2022$Date.of.Incident, "%B, %d, %Y")
+Hate_Crimes_total <- rbind(Hate_Crimes_2021 ,Hate_Crimes_2020, Hate_Crime_2022)
+Hate_Crimes_total<- (subset(Hate_Crimes_total, select = -c(Notes)))
+Hate_Crimes_2023$Date.of.Incident <- as.Date(Hate_Crimes_2023$Date.of.Incident, format = "%m/%d/%Y %I:%M:%S %p")
+Hate_Crimes_2023$Date.of.Incident<- format(Hate_Crimes_2023$Date.of.Incident, "%B, %d, %Y")
+```
+
+#### Merging the Data
+
+I first merged the first three data sets, from 2020-2022 so that I could removed the 'notes' column all at once, and then I was able to merge my final set, which was the 2023 set. Where I then finally handled my NA values as well
+
+```{r echo=FALSE}
+Hate_Crimes_total <- rbind(Hate_Crimes_total, Hate_Crimes_2023)
+Hate_Crimes_total[is.na(Hate_Crimes_total)] <- "unknown"
+
+```
+
+```{r echo=FALSE}
+day <- Hate_Crimes_total$Day.of.Week
+weekend_or_weekday <- vector('character', length = nrow(Hate_Crimes_total))
+categorize_day <- function(day_of_week) {
+  if (day_of_week %in% c('Sunday', 'Saturday', 'Friday')){
+    return('Weekend')
+  } else {
+    return('Weekday')
+  }
+}
+for (i in 1:nrow(Hate_Crimes_total)) {
+  weekend_or_weekday[i] <- categorize_day(Hate_Crimes_total$Day.of.Week[i])
+}
+Hate_Crimes_total$Week_day_end <- weekend_or_weekday
+
+```
+
+```{r echo=FALSE}
+crimes_tib <- as_tibble(Hate_Crimes_total)
+crimes_tib <- select(Hate_Crimes_total, -c("Number.of.Offenders.under.18", "Offense.s.", "Offense.Location", "APD.Sector", "Number.of.Offenders.over.18", "Council.District" ))
+
+```
+
+## Cleaning up the Data
+
+I first added a new variables by using a function and a for loop, to do this I had the code run through each row in the 'Day of Week' column and then wrote the statement that if the day was either Friday, Saturday, or Sunday, then the new variable would be 'Weekend' and anything else would say weekday. Once I set my new variable, I then took out all the variables that I was not planning on looking through
+
+## Variable Descriptions
+
+```{r echo=FALSE}
+variable_info <- data.frame(
+  VariableName = c("Month", "Incident Number", "Date Of Incident", "Day Of Week", "Number Of Victims under 18", "Number Of Victims over 18","Race Ethnicity Of Offenders", "Bias", "Zip Code", "Weekday or end"),
+  VariableType = c("Character", "Character", "Date", "Date","Numeric","Numeric","Character", "Character","Character","Date"),
+  Description = c("Month of Occurence ", 
+                   "Police Incident Report Number", 
+                   "Exact Date in Month, Day, Year", "Day of the Week that Incident Occured on", "The reported number of victims who who minors", "Reported number of Victims over 18", "The Race or ethnicity of the offender who commited the crime", "Who the target group of the crime was against", "The Zipcode in which the incident Occured in", "Whether the incident occured during the weekday or weekend")
+)
+variable_tib <-as_tibble(variable_info)
+kable_styling(kbl(variable_tib, col.names= c("Varible Name", "Type of Varible", "Description of Variable"))) 
+```
+
+## Univariate Analysis
+
+```{r echo=FALSE}
+ggplot(data = crimes_tib, aes(x = Day.of.Week)) +
+    geom_bar(fill="lavender", color= "purple") + labs( x="Day of the week", y= "Frequency", title= "Frequency of Hate-Crimes on Days of the Week")
+```
+
+This graph shows the frequency of reports made throughout the years based on the day of the week where the most common day of the week that reports were made was Wednesday and least common day was Friday.
+
+```{r echo=FALSE}
+ggplot(data = crimes_tib, aes(x = Bias)) +
+    geom_bar(fill="lavender", color= "purple") +theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 25/.pt ))+ labs( x="Crime towards Selected Group", y= "Frequency", title= "Frequency of Hate-Crimes Based on Group")
+```
+
+When looking at the frequency of Hate crimes against each group, the most common hate crime was against Black or African-Americans, followed by against Gay men, and then against the LBGTQ+ community as a whole.
+
+```{r echo=FALSE}
+ggplot(data = crimes_tib, aes(x = Month)) +
+    geom_bar(fill="lavender", color= "purple") + labs( x="Month", y= "Frequency", title= "Frequency of Hate-Crimes Based on Month")
+
+```
+
+This graph shows the crimes reported throughout the years by month, where the most common months were June and August, while there was far less reports of hate crimes in February than the rest of the months.
+
+```{r echo=FALSE}
+crimes_tib$Zip.Code<- as.character(crimes_tib$Zip.Code)
+ggplot(data = crimes_tib, aes(x = Zip.Code)) +
+    geom_bar(fill="lavender", color= "purple") + theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 25/.pt )) + labs( x="Zipcode", y= "Frequency", title= "Frequency of Hate-Crimes Based on Zipcode")
+```
+
+Now Looking at the amount of hate crime reports based on zip code, the zip code that had far more than the rest was '78701' which is located right in the heart of Austin, south of the UT campus and north of the Colorado River.
+
+## Bivariate Analysis
+
+```{r echo=FALSE}
+ggplot(data = crimes_tib, aes(x = Bias, fill=Race.Ethnicity.of.Offenders)) +
+    geom_bar(position = "fill") +theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 25/.pt ))+ labs( x="Crime towards Selected Group", y= "Race Proportion who commited specified Crime", title= "Frequency of Hate-Crimes Based on Group")
+```
+
+Here the graph shows the group in which the hate crime was against, while also showing the race or ethnicity of the offender or offenders. It is important to notice also that it is a proportion graph as well, so if one ethnicity is 100% of the offenders against a certain group it could just be 1/1. With this in mind, the most common offender against Black/ African Americans is 'unknown' while the most common offender race against gay males identified as 'White/Non-Hispanic'.
+
+```{r echo=FALSE}
+ggplot(data = crimes_tib, aes(x = Month, fill=Week_day_end)) +
+    geom_bar() +theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 25/.pt ))+ labs( x="Month", y= "Frequency of Hate Crimes", title= "Frequency of Hate-Crimes Based on Month and Part of Week")
+```
+
+This graph shows the frequency of hate crimes throughout the months as seen before, however now it also shows whether the days that each observation occurred on was either a weekday or weekend. One interesting statistic I found was that every report in February was during the Weekend, while the majority in June happened during the week. When looking at the proportions throughout the months, the graph shows that during the top three months where crimes occurred (June & August) 73 % happened during a weekday in both June and August.
+
+```{r echo=FALSE}
+crimes_tib$Number.of.Victims.under.18<- as.character(crimes_tib$Number.of.Victims.under.18)
+
+ggplot(data = crimes_tib, aes(x =Number.of.Victims.under.18, fill=Zip.Code)) +
+    geom_bar() +theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 25/.pt ))+ labs( x="Number of Victims under 18", y= "Frequency of specified number of Minor victims", title= "Frequency of Hate-Crimes against Minors based on Zipcodes")
+
+```
+
+The graph shows the frequency of the number of victims under the age of 18, by zip code. Here my idea was that zip codes that had a larger minor population would be more likely to have victims under the age of 18. However, I found no real correlation with the Zip code and the number of victims under 18 since all the Zip codes that had victims under 18, only had one and did not reoccur. However, the zip codes that did have at least one victim under 18 were 78613, 78703, 78723, 78724, 78731, and 78744. Meaning out of all 30 zip codes shown in the data set, 20% had a reported case with a minor victim.
+
+```{r echo= FALSE}
+bias <- crimes_tib$Bias
+Religous.Nonreligous <- vector('character', length = nrow(crimes_tib))
+categorize_bias <- function(religous) {
+  if (religous %in% c('Anti-Buddhist', 'Anti-Islamic (Muslim)', 'Anti-Jewish', 'Anti-Protestant')){
+    return('Religous Bias')
+  } else {
+    return('Non-Religous')
+  }
+}
+for (i in 1:nrow(crimes_tib)) {
+  Religous.Nonreligous[i] <- categorize_bias(crimes_tib$Bias[i])
+}
+crimes_tib$Religious.or.non <- Religous.Nonreligous
+ggplot(data = crimes_tib, aes(x = Week_day_end, fill=Religious.or.non)) +
+    geom_bar(position = "dodge") +theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 25/.pt ))+ labs( x="Part of Week", y= "Frequency of Hate Crimes", title= "Frequency of Hate-Crimes Based the Part of Week and Religious aspect")
+```
+
+This Bivariate graph shows the frequency of hate crimes during the weekdays or weekends, and how many of them were a hate crime against a religious group or not. Where the proportion of religious based hate crimes on the weekend was 5.6 %, while the proportion for the weekdays for hate crimes based on a religious bias was 13.7%.
+
+## Reproducibility
+
+In order to ensure reproducibility, I made sure to first load all the needed packages in the very beginning in order to make sure that the file could load and knit smoothly. Another check to ensure reproducibility is to make sure the 'read.csv' did not read from my specific directory, but instead read the general file, which when the data sets are downloaded, should be able to read from anyone's working directory so long as the names of the files are the same and remain unchanged.
+
+## Choice Elements
+
+In order to have the data merge correctly and have all graphs knit correctly with the same respective code, I needed to merge multiple data sets, create new variables by creating a for loop through a function with an 'If' statement within the function.
+
+1.  5 or more in-line codes within the report
+
+2.  Merged one or more data sets
+
+3.  Format and Parse at least one variable of Interest
+
+4.  Used a loop to carry out analysis
+
+5.  Used an If statement in order to help carry out analysis
+
+6.  Created two new Variables
+
+The first element shown is the in-line code where it can be seen throughout my report, next the first actual code in my report was parsing and formatting my the date column in the data. Then I was able to merge multiple data sets directly after, in order to help me get my final data set. I then used a for loop and function in order to create my two new variables in which I used to later include in a graphs as well while using 'if' statements within the loops as well.
+
+## Conclusion
+
+When looking through my data, I wanted to keep in mind how it is very easy to to to skew statistics in a certain light in order to have it confirm a certain agenda or idea. When looking at the data, creating graphs, and looking for correlations I wanted t be as netural as possible as well. However, one very important statistic to also keep in mind when looking at the Bias, and Race variable is the race/ethnic makeup of Austin as well. When trying to convey the message that a singular race commits most of the hate crime against a certain group, it would also be important to mention if that race is a very large majority of the population as a whole. In order to keep my own bias out of the data however, I decided to only use the data already given to me in the data sets from the Official Austin data page, and use those variables already present to create any new ones as well. I noticed that there were not as many direct correlations within my graphs that I expected there to be.For example, before running any analysis, I expected to find that most of the Religious related hate crimes to happen during the weekend. This is because Sunday tends to be a common day for religious gatherings, however I found that the weekend had less hate crimes related towards religious groups than the weekend. I also expected there to be more of a correlation with zip codes and the amount of victims under 18, depending on where the zip code is and whether it has a younger population or has more schools nearby, but again was not able to draw any conclusions from that alone either. Overall, the data was very interesting to examine and allowed me to form my own opinions and draw my own conclusions when just looking at the raw data, rather than seeing it from an article or paper that most likely is trying to re-enforce a certain rhetoric.
+
+### References
+
+City of Austin, Texas - data.austintexas.gov. "Hate Crimes 2022: Open Data: City of Austin Texas." Data.AustinTexas.Gov - The Official City of Austin Open Data Portal, 17 Apr. 2023, data.austintexas.gov/Public-Safety/Hate-Crimes-2022/73qr-3v9c.
+
+"Public Safety." Wake Tech, www.waketech.edu/taxonomy/term/23. Accessed 10 Nov. 2023.

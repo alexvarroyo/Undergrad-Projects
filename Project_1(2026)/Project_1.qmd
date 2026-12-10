@@ -1,0 +1,142 @@
+---
+title: "Project 1"
+format:
+  typst:
+    fig-format: png
+    fig-dpi: 300
+    fig-width: 6
+    fig-height: 4
+    include-in-header:
+        - text: |
+            /* Color links */
+            #show link: set text(fill: rgb(0, 0, 255))
+---
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# !! Do not edit this code chunk !!
+library(tidyverse)
+```
+
+In this project, you will be working with the dataset `triathlon`, which is a subset of `olympics` and contains only the data for triathletes. Each row represents one athlete participating in one olympic event. More information about the original `olympics` dataset, including the meaning of the different columns, can be found on the [tidytuesday project](https://github.com/rfordatascience/tidytuesday/tree/master/data/2021/2021-07-27/readme.md). You may also find [Olympedia useful.](https://www.olympedia.org/)
+
+```{r}
+#| message: false
+olympics <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2021/2021-07-27/olympics.csv')
+
+triathlon <- olympics |> 
+  filter(!is.na(height)) |>             # only keep athletes with known height
+  filter(sport == "Triathlon") |>       # keep only triathletes
+  mutate(
+    medalist = case_when(                # add column to track medalist vs not
+      is.na(medal) ~ "non-medalist",
+      !is.na(medal) ~ "medalist"         # any medals (Gold, Silver, Bronze) count
+    )
+  )
+
+triathlon
+```
+
+## Questions
+
+1.  How many times total (summed across all athletes and competitions) did male and female triathletes from each country participate in an olympic event?
+2.  Are there height differences among triathletes between sexes or over time?
+3.  Are there height differences among triathletes that have medaled or not, again also considering athlete sex?
+
+
+## Introduction
+This project uses the 'triathlon' data set which contains 528 rows and 16 variables regarding Olympic athletes who competed in the triathlon ranging from years 2000 to 2016. The data set has each row correspond to an individual athlete competing in the event for a singular given year with columns that give demographic information about the athlete such as their name, sex, height, weight, age, and team (the country they were competing for). As well as information about the actual Olympic season they competed including columns such as games, year, season, city- the city in which the games took place that year,sport, and event. The last column was medal, which specified what medal that athlete received-gold, silver, bronze, or N/A. We then mutated the data so there was a column that simply gave information about whether that athlete was a medalist in general- despite of tier, or non-medalist. 
+
+When doing an analysis in order to answer the three questions, the columns used were sex (marked with either F for female or M for male), team- naming the country in which the athlete is competing for, height which is a numeric value measured in centimeters. As well as the year that the row corresponds to- seen as 'year' in the data as a numeric value, and medalist which was mutated to show if the athlete received any sort of medal or not. 
+
+
+## Approach
+
+To show the participation of male and female from each country I used a bar plot, using the geom_col function in ggplot and showed the count as the length of the bar, with the 'sex' differentiated by color and stacked upon one another. I found that when placing the bars side by side, it created a very busy plot with too many bars, therefore opting to have them stacked on upon the other. For question 2, a box plot was used where once again color was used for the variable 'sex' with height as a continuous variable on the y axis and the year as a discrete x variable. 
+
+Question 3 is answered using a sina plot overlaid on a violin plot in order to properly show the distribution of height side-by-side between those athletes who received a medal and those who did not. The reason why a violin plot was preferred over a simple box plot is to show the difference in the frequency of points from those who medaled and those who did not. With a simple box-plot, the actual density of the data points in each group is not represented. 
+
+## Analysis
+
+#### Question 1: How many times total (summed across all athletes and competitions) did male and female triathletes from each country participate in an olympic event? 
+
+To answer this question, we used a bar plot and wrangled the data by grouping together the rows by both the 'sex' column and 'team' column to count the participates from each country. 
+
+```{r}
+#| fig-width: 6
+#| fig-height: 5
+#| out-width: "75%"
+
+triathlon_count <- count(triathlon, team, sex) # Create a count based on team and sex 
+
+ggplot(triathlon_count, aes(fct_reorder(team,n), y = n, fill = sex)) +
+  geom_col() +
+  coord_flip() + # Change x and y axis to make room for labels 
+  scale_x_discrete(name = "Country") +
+  scale_y_continuous(name = "Number of Participations",
+                     breaks = c(0,5,10,15,20,25,30),
+                     limits = c(0,30),
+                     # Needed to add expand in order to get rid of space
+                     # between y labels and bars 
+                     expand = expansion(mult = c(0, 0.1)) 
+)
+```
+Based on the graph, the United states, Great Britain, and Australia had the most participates total, with multiple countries only having one participate overall, male or female.  
+
+#### Question 2: Are there height differences among triathletes between sexes or over time?
+
+This question requires us to factor the 'year', and also showcase three different variables- sex, year, and height. Therefore, when using a box plot I decided to use a fill to differentiate on sex with height on the y axis and year on the x axis. 
+
+```{r}
+#| fig-width: 7
+#| fig-height: 5
+#| out-width: "75%"
+triathlon <- triathlon %>% # mutated year variable to factor 
+  mutate(year = factor(year))
+
+## Used levels in order to make sure the years are in the right order
+ggplot(triathlon, aes(x = factor(year, levels = c(2000, 2004, 2008, 2012, 2016)),
+                      y = height, fill = sex)) +
+  geom_boxplot() + 
+  scale_x_discrete(name = "Year") +
+  scale_y_continuous(name = "Height (cm)") + 
+  theme_bw(10) + 
+  # facet by sex in order to better see the differences in height 
+  # over the years side by side
+  facet_wrap(~sex) 
+```
+Overtime, one can see the median height for males throughout the years stayed relatively the same, mostly in the 180-185cm range. The median height for women also stayed in a relatively close range throughout ranging from 165-170cm on average. 
+
+#### Question 3: Are there height differences among triathletes that have medaled or not, again also considering athlete sex?
+
+Finally, for this analysis, a sina plot was used, which requires the (ggforce) package. This allows us to show the density of points in each category while also properly showing the distributions. 
+
+```{r, echo=TRUE}
+#| fig-width: 5
+#| fig-height: 5
+#| out-width: "75%"
+
+library(ggforce) # ggforce package needed for sina plot
+
+ggplot(triathlon, aes(x = medalist, y = height, fill = sex)) +
+  # Customized dot size using alpha 
+  geom_violin(alpha = 0.25) +
+  geom_sina(aes(color = sex)) +
+  scale_x_discrete(name = "Medaled") +
+  scale_y_continuous(name = "Height (cm)")
+```
+Based on the plot, one can see the range in height of those who did medal was smaller across both male and female compared to those who did not. 
+
+## Discussion
+The total number of participates, male and female, from each country ranged greatly, where the most participates from a singular country was 29 and multiple countries with only one participate. The average number of participates per country is around 10 when only accounting for those countries that have at least one participate. When doing some analysis, I found that the average number of females competing was just above 6, and the average number of men was just above 5, which make intuitive sense when seeing the average combined participation number per country was 10. 
+
+For the next analysis, we looked at the height differences among triathletes between sexes or over time. When looking at the box plots side-by-side, one can see how the medians and overall ranges for the heights stayed relatively the same over the years. With all the men's IQR sitting between 175cm and 185cm, and the women's IQR staying between 160cm and 172cm. Since I faceted by sex, it made it easier to the actual pattern between female and male athletes. 2016 did see a very slight dip in median heights for males, while the 2008 season saw the highest median height for males with the highest outlier also in the same year. Since there was not a significant change in the heights over the years,nor a clear pattern, one could assume that this variable is likely to remain relatively consistent over time. 
+
+Finally, the last question was answered using a sina plot, this way the distributions are shown, as well as the actual frequency of data points within each category. For both male and female, there is a smaller range for those who received a medal versus those who did not, which makes intuitive sense when seeing the difference in how many points are in each violin. For both male and female, the tallest athlete was the same height for those who received a medal and those who did not, however the lower end of the range is where they differed. Non-medalist overall had shorter athletes than medalist, when looking at the lower end of the violins, however the densities tend to peak at around the same height regardless.
+
+
+## Generative AI Disclosure
+
+Generative AI, ChatGPT, was used to help troubleshoot when I wanted to reorder the count in the plot for question one. Initially I had the ggplot as 'ggplot(triathlon_count, aes(fct_reorder(team,n), fill = sex)) + geom_bar()', where I was trying to reorder the teams that appeared in the graph by the count, n. However, not noticing that the issue was geom_bar(), which only take an x input and counts the values on its own, this meant that geom_col() needed to be used. ChatGPT was used to change the geom_bar to geom_col, and from there enter the y value as n. 

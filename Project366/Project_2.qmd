@@ -1,0 +1,181 @@
+---
+title: "Project 2"
+format:
+  typst:
+    fig-format: png
+    fig-dpi: 300
+    fig-width: 6
+    fig-height: 4
+    include-in-header:
+        - text: |
+            /* Color links */
+            #show link: set text(fill: rgb(0, 0, 255))
+editor: source
+---
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+# !! Do not edit this code chunk !!
+library(tidyverse)
+```
+
+In this project, you will be working with a dataset about the members of Himalayan expeditions:
+
+```{r}
+#| message: false
+members <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-22/members.csv')
+library(cowplot)
+members
+```
+
+More information about the dataset can be [found here (Tidy Tuesday project)](https://github.com/rfordatascience/tidytuesday/blob/master/data/2020/2020-09-22/readme.md) and [here (Himalayan Database).](https://www.himalayandatabase.com/)
+
+## Questions 
+
+**Question 1:** How has the age of Himalayan climbers changed over time, and does that pattern differ between climbers who reach the summit and those who don’t?
+
+**Question 2:** Which Himalayan peaks are the most deadly for climbers, and how are those deaths spread across the seasons?
+
+## Introduction
+
+This analysis uses a dataset that comes from the Himalayan Database, which is a compilation of records for all expeditions that have climbed in the Nepal Himalaya. Specifically, the dataset used was the 'members' data which includes records for all individuals who participated in expeditions from 1905 through Spring 2019 to more than 465 significant peaks in Nepal. Each row corresponds to a specific individual for a specific expedition and their characteristics/stats for that expedition. The specific variables that will be used in order to conduct the analysis include peak_name- the name of the mountain climbed, year- the year that the expedition took place, age- the age of the climber at the time of the climb, success- whether the person was successful in summiting a main peak or sub-peak, depending on the goal of expedition, died- whether the climber died during the climb or not, and finally season (spring, summer, autumn, or winter) .
+
+The first question deals with two continuous variables- age and years, separated by if the climb was considered a success or not. For this analysis I wanted to see if over the years, the average age of climbers has seen a change or if there was a noticeable trend that has occurred as time has passed. By also including the variable "success" I could then also see if age had any clear impact on whether or not the climb was a success. The second question is looking at specifically those who died during their climb. Because most peaks have very few climbers or very few deaths, I focused on the peaks with the highest death rates, which lets me answer my question more meaningfully. Then by including the season variable, I would be able to see any trends between the seasons.
+
+## Approach
+
+For question 1, I started with wrangling the data to find averages of the age of climbers per year and by success or not. This way, each year had a corresponding age that could be plotted and thus create a graph, rather than multiple ages per year, between success or not success. This also allowed the difference in amount of data between the two subsets, success and not a success, to not skew the data completely, where despite the number of climbs in each group, the average would still be computed. Since two of the variables that needed to be plotted were continuous numeric variables, I decided to use a scatter plot, where each x and y coordinate could properly be plotted. Then in order to better show the trends among the two different variables, success or not a success, I added a geom_smooth feature in order to better see the trend of the data between the two.
+
+Question 2 required a bit more data wrangling, where I first had to find the peaks with the highest overall, death rates, and then simply took the top 5. In order to account for the small sample sizes of some peaks, I also filtered out the peaks that had less than 500 climbs, this way the extreme cases were handled and did not inaccurately show as most deadly when only a very small portion showed to climb the peak. Finally, I wrangled the data so that it was separated by season. Then I divided each season’s deaths by all climbers on that peak, so the segments for a peak add up to its overall death rate. This specific graph lead me to experiment with many different plots in order to best analyze and show the data. I ultimately landed on a stacked bar graph, where the bars compare total death percent across peaks, and stacking shows how each peak’s total divides among seasons. Since a large disparity in the number of climbs for each mountain would skew the number of deaths, a percentage could allow me to actually see which peak saw higher death rates. On the contrary, there were peaks that had a very large death rate due to a very small sample size and therefore extreme rates, so I filtered the data to combat this.
+
+## Analysis
+
+#### Data Wrangling
+
+```{r}
+#| fig-width: 5
+#| fig-height: 5
+#| out-width: "75%"
+# First data wrangling for question 1 
+members_1 <- members |>
+  group_by(year, success) |>
+ # find the mean age for the grouped data
+  summarise(mean_age = mean(age, na.rm = TRUE), 
+            .groups = "drop")
+
+# Data wrangling for question 2 
+# find the death rates for each peak 
+peak_deaths <- members |>
+  # get rid of NA values 
+  filter(!is.na(died)) |>
+  group_by(peak_name) |> 
+  # make new variable which will hold number of climber
+  summarise(n_climbers = n(), 
+            n_deaths   = sum(died == "TRUE"), 
+            # Calculate the rate
+            death_rate = n_deaths / n_climbers, 
+            .groups = "drop")
+
+
+# top 5 by death rates, with min. number of climbers
+top_peaks <- peak_deaths |>
+  # filter so that only peaks with 500 climbs or more are included
+  filter(n_climbers >= 500) |>  
+  slice_max(death_rate, n = 5) |> 
+  pull(peak_name)
+
+# Make list of seasons 
+season_levels <- c("Spring", "Summer", "Autumn", "Winter")
+# Create final dataset to plot  
+death_percent <- members |> 
+  filter(peak_name %in% top_peaks, !is.na(died), season %in% season_levels) |> 
+  group_by(peak_name) |>
+  # all climbers on the peak
+  mutate(peak_n = n()) |>             
+  group_by(peak_name, season) |>
+  # find the number of deaths per peak and season
+  summarise(deaths = sum(died == "TRUE"), 
+            peak_n = first(peak_n),
+            .groups = "drop") |>
+  # season's share of the peak's death rate
+  mutate(contribution = deaths / peak_n,    
+         season = factor(season, levels = season_levels),
+         # order of the peaks by sum of rates
+         peak_name = forcats::fct_reorder(peak_name, contribution, .fun = sum)) 
+
+```
+
+### Question 1: How has the age of Himalayan climbers changed over time, and does that pattern differ between climbers who reach the summit and those who don’t?
+
+```{r, warning=FALSE}
+#| message: false
+
+# Create scatterplot 
+ggplot(members_1, aes(x = year, y = mean_age, colour = success, fill = success)) + 
+  geom_point(size = 0.5) + 
+  geom_smooth(span = 0.8) +
+  # Axis labels and ticks 
+  scale_x_continuous("Year", breaks = seq(1900, 2020, 20)) + 
+  scale_y_continuous("Average Age of Climber", limits = c(20,53),
+                     expand = expansion(mult = c(0, 0.05))) + 
+  # Change color of values on plot and legend
+  scale_colour_manual(
+    name   = "Success",
+    values = c("TRUE" = "chartreuse3", "FALSE" = "brown1"), 
+    breaks = c("TRUE", "FALSE"),
+    labels = c("True", "False")
+  ) +
+  scale_fill_manual(
+    name   = "Success",
+    values = c("TRUE" = "chartreuse3", "FALSE" = "brown1"),
+    breaks = c("TRUE", "FALSE"),
+    labels = c("True", "False")
+  ) + theme_minimal_grid() + 
+   # add edits to the theme 
+  theme(
+   axis.title = element_text(face = "bold"),
+        axis.text = element_text(size = 12),
+        panel.background = element_rect(fill = "white"))
+
+```
+
+### Question 2 : Which Himalayan peaks are the most deadly for climbers, and how are those deaths spread across the seasons?
+
+```{r}
+#| fig-width: 9
+#| fig-height: 7
+#| out-width: "85%"
+# Create bar plot 
+ggplot(death_percent, aes(x = peak_name, y = contribution, fill = season)) +
+  geom_col(position = position_stack(reverse = TRUE)) +
+  coord_flip() +
+  scale_x_discrete("Peak") +
+  scale_y_continuous("% of climbers who died",
+                     # add tick labels to show as actual percentage 
+                     labels = scales::label_percent(accuracy = 0.1), 
+                     expand = expansion(mult = c(0, 0.05))) +
+   # Customize colors 
+  scale_fill_manual(name = "Season", values = c("Spring" = "aquamarine2", "Summer" = "darkgoldenrod1", "Autumn" = "darkorange3", "Winter" = "deepskyblue3"))  +  
+  # Customize theme
+  theme(axis.title = element_text(face = "bold", size = 14),  
+        axis.text = element_text(size = 12),
+        panel.grid.major.y = element_blank(),
+        panel.grid.major.x = element_line(color = "grey"),
+        panel.background = element_rect(fill = "white"),
+        legend.position = "top",
+        legend.text = element_text(size = 11))
+```
+
+## Discussion
+
+The plot created to show the average age of climbers over the years shows the two lines track each other until about 1990, then unsuccessful climbers keep getting older (into the mid-40s by 2019) while successful climbers level off in the high 30s. Looking specifically at the unsuccessful climbs, the average age starts at around 35 in the 1900s and remains in that age range until around 1980, where then there is a consistent positive trend, leaving the graph to climb into the 40-45 age range by the 2020s. Next, looking at the trend for the successful climbs, this trend line began closer to the 40s average age range, then had a steady downward slope until around the year 1975, where both lines saw a change in slope, and then followed a positive slope trend for the remainder of the graph. I would predict this overall increase in age would be due to the growth of more commercial expeditions where age and experience could have a requirement. One thing to note is that the 'successful' trend line also shows a sparsity in plotted data in the 1900s-1950s where the line is strongly influenced by a small number of points. Then the line is better fitted and more strongly follows the trend of plots as more data is available in second half of the years. While the unsuccessful climbs trend line began at a slightly lower average age, the plot ended with a higher average age than the successful climbs, where the averages saw a switch in the 1950s.
+
+For the second analysis, each segment divides a season’s deaths by *all* climbers on that peak, so the segments add up to the peak’s overall rate, not each season’s death rate per climber. With this in mind, I noticed that spring and autumn were the seasons where the largest proportions of deaths happened, while summer only showed up in the plot for one bar, Kangchenjunga. When comparing the death rates overall, Annapurna I showed to be the deadliest, with a little over a 4% death rate, while the 5th deadliest peak was Makalu, with a 2% death rate. Specifically, Annapurna I had a very large percent of deaths during Autumn, with around half the total deaths taking place during that one season. For Kangchenjunga, Dhaulagiri I, and Makalu, spring was the season where the highest percentage of deaths occurred. I would assume that the reason for these seasonal trends would have to do more with the number of actual climbs that happen during each season. Monsoon season in this region is very bad during the summer, and thus would most likely lead to less people attempting to climb in general.
+
+## Generative AI Disclosure
+
+Generative AI was used to help me tweak and troubleshoot with code-specific questions throughout this project. Specifically, Claude was used in order to help with the coding of questions such as how to properly wrangle my data for question 2 in order to show the output I was intending to produce. Initially I ran into issues with mutating the 'death_percent' data that I eventually used for my plot, as I could not get the separate seasons' rates to show up accurately. By creating a list for the seasons, and then adding the 'season = factor(season, levels = season_levels)' line, it helped me troubleshoot this, as well as help me order the data so it would plot in the correct order of seasons. Claude was also used in the code for the first plot, specifically with helping me correctly color the legend and the geom_smooth line as I wanted to. This lead me to use the 'scale_colour_manual' and 'scale_fill_manual' which helped me resolve my issue. Finally, I used Claude to help with the axis labels for my second plot, so they would come up as the correct percentage and not as a decimal. Since I was plotting percentages, I wanted the labels to show that, not a decimal of a percent, which is where the 'labels = scales:: label_percent (accuracy = 0.1)' came from- and helped resolve the issue I was running into. 
+
+
